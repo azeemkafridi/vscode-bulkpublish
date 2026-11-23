@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- The setup prompts and README now point to the API page (app.bulkpublish.com/developer) for creating a key, instead of a Settings page that does not exist.
+
 ## 0.1.1
 
 - The BulkPublish address settings are now read from your user settings only, so
