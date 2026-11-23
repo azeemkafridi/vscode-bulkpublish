@@ -108,7 +108,7 @@
       {
         "view": "bulkpublish.sidebar",
         "when": "!bulkpublish.signedIn",
-        "contents": "Connect your BulkPublish account to see your channels and posts.\n[Set API key](command:bulkpublish.setApiKey)\nCreate a key in BulkPublish under Settings → API Keys."
+        "contents": "Connect your BulkPublish account to see your channels and posts.\n[Set API key](command:bulkpublish.setApiKey)\nCreate a key in BulkPublish on the API page (app.bulkpublish.com/developer)."
       }
     ],
     "menus": {

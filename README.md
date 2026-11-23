@@ -26,7 +26,7 @@ let Copilot chat use your BulkPublish account.
 
 ## Getting started
 
-1. In BulkPublish, go to **Settings → API Keys** and create a key.
+1. In BulkPublish, open the **API** page (app.bulkpublish.com/developer) and create a key.
 2. In VS Code, open the BulkPublish view in the activity bar and choose
    **Set API key** (or run *BulkPublish: Set API key* from the Command Palette).
    The key is checked against your account before it's saved.

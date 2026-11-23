@@ -52,7 +52,7 @@ export async function activate(ctx: vscode.ExtensionContext) {
 	cmd("bulkpublish.setApiKey", async (given?: string) => {
 		const key = typeof given === "string" ? given : await vscode.window.showInputBox({
 			title: "BulkPublish API key",
-			prompt: "Create a key in BulkPublish under Settings → API Keys.",
+			prompt: "Create a key in BulkPublish on the API page (app.bulkpublish.com/developer).",
 			placeHolder: "bp_…",
 			password: true,
 			ignoreFocusOut: true,
