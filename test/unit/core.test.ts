@@ -44,7 +44,9 @@ describe("counts", () => {
 		expect(none.longPosts).toBeUndefined();
 		expect(old.longPosts).toBeUndefined();
 		expect(ch(6, "x").longPosts).toBeUndefined();
-		expect(ch(7, "x", { metadata: { xSubscription: "premium" } }).longPosts).toBeUndefined();
+		expect(ch(7, "x", { metadata: { xSubscription: "PremiumLite" } }).longPosts).toBeUndefined();
+		// X gives tier names only as examples, so spelling and case variants count.
+		for (const tier of ["premium", "PREMIUM", "Premium+", "premium_plus", " basic "]) expect(ch(7, "x", { metadata: { xSubscription: tier } }).longPosts).toBe(true);
 		// Only X reads the subscription.
 		expect(ch(8, "linkedin", { metadata: { xSubscription: "Premium" } }).longPosts).toBeUndefined();
 

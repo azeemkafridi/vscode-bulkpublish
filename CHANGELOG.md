@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- X subscription names are matched loosely: case, spaces, `_` and `+` no longer matter, so `premium`, `Premium+` or `premium_plus` counts as a paid subscription like `Premium`. X lists its tier names only as examples, so an unexpected spelling must not hold a paying account at 280.
+
 ## 0.2.0
 
 - X accounts with a paid X subscription (Basic, Premium or Premium+) count to
