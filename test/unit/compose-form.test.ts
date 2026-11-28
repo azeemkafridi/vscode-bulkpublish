@@ -83,4 +83,18 @@ describe("compose form", () => {
 		send.click();
 		expect(posted.at(-1)).toMatchObject({ type: "send", payload: { caption: "short and sweet", mode: "now", targetIds: [1] } });
 	});
+
+	it("counts to 25,000 on an X account with a paid subscription, and says why 280 when it doesn't", () => {
+		const { fromHost } = setup();
+		const premium = { id: 4, platform: "x", name: "Me on X Premium", usable: true, longPosts: true };
+		fromHost({ type: "channels", channels: [...channels, premium] });
+		box(4).click();
+		type("x".repeat(1000));
+		expect(document.getElementById("counts")!.textContent).toContain("X 1000/25000");
+		expect((document.getElementById("send") as HTMLButtonElement).disabled).toBe(false);
+		box(1).click(); // a standard X account too: the post is held to 280
+		expect(document.getElementById("counts")!.textContent).toContain("X 1000/280");
+		expect((document.getElementById("send") as HTMLButtonElement).disabled).toBe(true);
+		expect(document.body.textContent).toContain("paid X subscription can post up to 25,000 characters");
+	});
 });

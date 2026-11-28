@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- X accounts with a paid X subscription (Basic, Premium or Premium+) count to
+  25,000 characters instead of 280. With several X accounts chosen, the
+  smallest limit applies, so one standard account holds the caption at 280.
+- An account connected before this needs reconnecting once in BulkPublish to
+  get the longer limit; a caption held at 280 on X now says so.
+
 ## 0.1.2
 
 - The setup prompts and README now point to the API page (app.bulkpublish.com/developer) for creating a key, instead of a Settings page that does not exist.

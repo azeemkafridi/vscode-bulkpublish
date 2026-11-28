@@ -2,7 +2,7 @@
   "name": "bulkpublish",
   "displayName": "BulkPublish",
   "description": "Write, schedule and publish social media posts from your editor, and use BulkPublish from Copilot chat.",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "publisher": "bulkpublish",
   "license": "MIT",
   "icon": "media/icon.png",

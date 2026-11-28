@@ -11,6 +11,8 @@ export interface Channel {
 	usable: boolean;
 	/** Why a channel can't be used right now, in words for the user. */
 	problem?: string;
+	/** X only: the account has a paid X subscription, so it can post up to 25,000 characters. */
+	longPosts?: boolean;
 }
 
 export interface Skipped {
@@ -39,7 +41,7 @@ export function truncate(s: string, max: number): string {
 
 /** Caption limits we check before sending, so one network can't reject the whole post. */
 export const CHAR_LIMITS: Record<string, number> = {
-	x: 280,
+	x: 280, // 25,000 for an account with a paid X subscription: see limitFor
 	bluesky: 300,
 	threads: 500,
 	mastodon: 500,
@@ -52,6 +54,44 @@ export const CHAR_LIMITS: Record<string, number> = {
 	linkedin: 3000,
 	telegram: 4096,
 };
+
+/**
+ * X allows 25,000 characters to an account with a paid X subscription (Basic,
+ * Premium or Premium+) and 280 to every other one. The channel list reports it
+ * as `metadata.xSubscription`, as X gave it when the account was last
+ * connected; an account connected before that has none and counts as 280
+ * until it is reconnected.
+ */
+export const X_STANDARD_CHAR_LIMIT = 280;
+export const X_LONG_POST_CHAR_LIMIT = 25000;
+export const X_LONG_POST_TIERS = new Set(["Basic", "Premium", "PremiumPlus"]);
+export const X_LONG_POST_HINT =
+	"X accounts with a paid X subscription can post up to 25,000 characters: if this account has one, reconnect it on the Channels page in BulkPublish.";
+
+/** Can an X channel with this `metadata` post more than 280 characters? */
+export function xLongPostsAllowed(metadata: unknown): boolean {
+	if (!isRecord(metadata)) return false;
+	const tier = metadata.xSubscription;
+	return typeof tier === "string" && X_LONG_POST_TIERS.has(tier);
+}
+
+/** A chosen channel as the counters see it. A bare platform name knows no subscription. */
+export type CountTarget = string | Pick<Channel, "platform" | "longPosts">;
+
+/**
+ * The caption limit for one network across the chosen channels. X takes the
+ * smallest of its channels: one standard account among them keeps the whole
+ * post at 280.
+ */
+export function limitFor(platform: string, chosen: CountTarget[]): number | null {
+	if (platform === "x") {
+		const xs = chosen.filter((c) => (typeof c === "string" ? c : c.platform) === "x");
+		return xs.length && xs.every((c) => typeof c !== "string" && c.longPosts === true)
+			? X_LONG_POST_CHAR_LIMIT
+			: X_STANDARD_CHAR_LIMIT;
+	}
+	return CHAR_LIMITS[platform] ?? null;
+}
 
 const URL_RE = /https?:\/\/\S+/g;
 
@@ -72,9 +112,10 @@ export interface Count {
 }
 
 /** One counter per network among the chosen channels, in a stable order. */
-export function countsFor(text: string, platforms: string[]): Count[] {
+export function countsFor(text: string, chosen: CountTarget[]): Count[] {
+	const platforms = chosen.map((c) => (typeof c === "string" ? c : c.platform));
 	return [...new Set(platforms)].sort().map((p) => {
-		const limit = CHAR_LIMITS[p] ?? null;
+		const limit = limitFor(p, chosen);
 		const length = platformLength(text, p);
 		return { platform: p, length, limit, over: limit !== null && length > limit };
 	});
@@ -117,7 +158,8 @@ export function parseChannel(raw: unknown): Channel | null {
 	if (raw.isActive === false) problem = "is turned off in BulkPublish";
 	else if (raw.needsReconnect === true || raw.tokenStatus === "expired") problem = "needs reconnecting in BulkPublish";
 	else if (raw.platformAvailable === false) problem = "can't be posted to right now";
-	return { id, platform: raw.platform, name, usable: !problem, problem };
+	const longPosts = raw.platform === "x" && xLongPostsAllowed(raw.metadata);
+	return { id, platform: raw.platform, name, usable: !problem, problem, ...(longPosts ? { longPosts } : {}) };
 }
 
 export function platformLabel(p: string): string {

@@ -1,6 +1,6 @@
 // The compose form's single state object, and the pure transitions on it.
 // Every change goes through `reduce`, so typing can never touch the selection.
-import { Channel, countsFor, mediaKindOf, planTargets } from "../lib/core";
+import { Channel, countsFor, mediaKindOf, planTargets, X_LONG_POST_HINT, X_STANDARD_CHAR_LIMIT } from "../lib/core";
 
 export interface Attachment { path: string; name: string; mimeType: string }
 
@@ -65,12 +65,18 @@ export function reduce(s: ComposeState, a: Action): ComposeState {
 export function derive(s: ComposeState) {
 	const media = mediaKindOf(s.attachment?.mimeType);
 	const { targets, skipped } = planTargets(s.channels, s.selected, media);
-	const counts = countsFor(s.caption, targets.map((t) => t.platform));
+	const counts = countsFor(s.caption, targets);
 	const problems: string[] = [];
 	if (!s.selected.length) problems.push("Choose at least one channel.");
 	else if (!targets.length) problems.push("None of the chosen channels can take this post.");
 	if (!s.caption.trim() && !s.attachment) problems.push("Write a caption or attach a file.");
-	for (const c of counts) if (c.over) problems.push(`The caption is too long for ${c.platform === "x" ? "X" : c.platform}.`);
+	for (const c of counts) {
+		if (!c.over) continue;
+		if (c.platform === "x") {
+			// At 280 the account may have a paid subscription we don't know about yet.
+			problems.push(`The caption is too long for X.${c.limit === X_STANDARD_CHAR_LIMIT ? ` ${X_LONG_POST_HINT}` : ""}`);
+		} else problems.push(`The caption is too long for ${c.platform}.`);
+	}
 	if (s.mode === "schedule" && !s.when) problems.push("Pick a date and time.");
 	return { media, targets, skipped, counts, problems, canSend: !s.busy && problems.length === 0 };
 }

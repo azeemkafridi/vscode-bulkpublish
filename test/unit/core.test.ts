@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPostBody, countsFor, normalizeApiBase, parseChannel, planTargets, platformLength, zonedToUtcIso } from "../../src/lib/core";
+import { buildPostBody, countsFor, limitFor, normalizeApiBase, parseChannel, planTargets, platformLength, zonedToUtcIso } from "../../src/lib/core";
 
 const ch = (id: number, platform: string, extra: Record<string, unknown> = {}) => parseChannel({ id, platform, accountName: `acct${id}`, ...extra })!;
 
@@ -33,6 +33,31 @@ describe("counts", () => {
 			{ platform: "linkedin", length: 290, limit: 3000, over: false },
 			{ platform: "x", length: 290, limit: 280, over: true },
 		]);
+	});
+	it("gives X 25,000 only when every chosen X account has a paid subscription", () => {
+		const premium = ch(1, "x", { metadata: { xSubscription: "Premium" } });
+		const plus = ch(2, "x", { metadata: { xSubscription: "PremiumPlus" } });
+		const basic = ch(3, "x", { metadata: { xSubscription: "Basic" } });
+		const none = ch(4, "x", { metadata: { xSubscription: "None" } });
+		const old = ch(5, "x", { metadata: {} });
+		expect(premium.longPosts).toBe(true);
+		expect(none.longPosts).toBeUndefined();
+		expect(old.longPosts).toBeUndefined();
+		expect(ch(6, "x").longPosts).toBeUndefined();
+		expect(ch(7, "x", { metadata: { xSubscription: "premium" } }).longPosts).toBeUndefined();
+		// Only X reads the subscription.
+		expect(ch(8, "linkedin", { metadata: { xSubscription: "Premium" } }).longPosts).toBeUndefined();
+
+		const long = "a".repeat(1000);
+		expect(countsFor(long, [premium])).toEqual([{ platform: "x", length: 1000, limit: 25000, over: false }]);
+		expect(countsFor(long, [premium, plus, basic])[0].over).toBe(false);
+		expect(countsFor("a".repeat(25001), [premium])[0]).toMatchObject({ limit: 25000, over: true });
+		// One standard account among them keeps the whole post at 280.
+		expect(countsFor(long, [premium, none])[0]).toMatchObject({ limit: 280, over: true });
+		expect(countsFor(long, [old])[0]).toMatchObject({ limit: 280, over: true });
+		expect(limitFor("x", ["x"])).toBe(280);
+		expect(limitFor("linkedin", [premium])).toBe(3000);
+		expect(limitFor("youtube", [premium])).toBeNull();
 	});
 });
 

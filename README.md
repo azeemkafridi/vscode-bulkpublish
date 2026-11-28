@@ -10,6 +10,7 @@ let Copilot chat use your BulkPublish account.
   time zone, or save it as a draft.
 - **Live character counts** for each network you've picked, counted the way that
   network counts them (on X and Mastodon every link counts as 23 characters).
+  X counts to 280, or to 25,000 for accounts with a paid X subscription.
   A caption that is too long for any chosen network can't be sent until it fits.
 - **See what will be skipped, and why**: a channel that needs reconnecting, an
   Instagram, Pinterest or Snapchat channel when there's no image or video, a TikTok or
