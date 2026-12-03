@@ -1,6 +1,6 @@
 import * as path from "path";
 import * as vscode from "vscode";
-import { send } from "./lib/api";
+import { send, UnconfirmedPublishError } from "./lib/api";
 import { mediaKindOf, mimeFromName, planTargets, zonedToUtcIso } from "./lib/core";
 import { Session } from "./session";
 import type { Attachment } from "./webview/state";
@@ -130,6 +130,8 @@ export class ComposePanel {
 			const skip = skipped.length ? ` Skipped: ${skipped.map((s) => `${s.name} (${s.reason})`).join(", ")}.` : "";
 			return { ok: true, text: `${done}${skip} Post #${id}.` };
 		} catch (e) {
+			// The post was kept and may be going out: refresh so it shows in the list.
+			if (e instanceof UnconfirmedPublishError) this.onSent();
 			return { ok: false, text: (e as Error).message };
 		}
 	}

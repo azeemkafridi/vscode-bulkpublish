@@ -16,6 +16,21 @@ export class ApiError extends Error {
 	}
 }
 
+/** The publish request got no clear answer, so the post was kept: it may be going out. */
+export class UnconfirmedPublishError extends ApiError {
+	constructor() {
+		super(0, "We couldn't confirm the post was sent. Check your posts before trying again.");
+	}
+}
+
+/**
+ * No answer (status 0), or a gateway error (502, 503, 504) that can come back
+ * after the request already reached BulkPublish: either way it may have gone through.
+ */
+function mayHaveGoneThrough(e: unknown): boolean {
+	return e instanceof ApiError && [0, 502, 503, 504].includes(e.status);
+}
+
 type Fetch = typeof fetch;
 
 export class BulkPublishClient {
@@ -114,11 +129,9 @@ export async function send(client: BulkPublishClient, r: SendRequest): Promise<n
 		if (r.mode === "now") await client.publish(postId);
 		return postId;
 	} catch (e) {
-		// No answer to the publish request: it may have gone through, so keep the
-		// post rather than delete one that could be going out.
-		if (r.mode === "now" && postId !== null && e instanceof ApiError && e.status === 0) {
-			throw new ApiError(0, "We couldn't confirm the post was sent. Check your posts before trying again.");
-		}
+		// No answer to the publish request, or a gateway error: it may have gone
+		// through, so keep the post rather than delete one that could be going out.
+		if (r.mode === "now" && postId !== null && mayHaveGoneThrough(e)) throw new UnconfirmedPublishError();
 		if (r.mode === "now" || postId === null) {
 			if (postId !== null) await client.deletePost(postId).catch(() => {});
 			if (mediaId !== null) await client.deleteMedia(mediaId).catch(() => {});

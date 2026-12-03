@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BulkPublishClient, send } from "../../src/lib/api";
+import { BulkPublishClient, send, UnconfirmedPublishError } from "../../src/lib/api";
 import { parseChannel } from "../../src/lib/core";
 
 function fake(routes: Record<string, (body: unknown) => [number, unknown]>) {
@@ -51,6 +51,17 @@ describe("send", () => {
 		await expect(send(new BulkPublishClient("http://h", "bp_k", f), { content: "hi", targets: [x], file, media: "image", mode: "now" })).rejects.toThrow(/couldn't confirm/);
 		expect(calls).toEqual(["POST /api/media", "POST /api/posts", "POST /api/posts/5/publish"]);
 	});
+	for (const status of [502, 503, 504]) {
+		it(`keeps the post when the publish request gets a ${status}`, async () => {
+			const { f, calls } = fake({
+				"POST /api/media": () => [201, { file: { id: 9 } }],
+				"POST /api/posts": () => [201, { id: 5 }],
+				"POST /api/posts/5/publish": () => [status, {}],
+			});
+			await expect(send(new BulkPublishClient("http://h", "bp_k", f), { content: "hi", targets: [x], file, media: "image", mode: "now" })).rejects.toBeInstanceOf(UnconfirmedPublishError);
+			expect(calls).toEqual(["POST /api/media", "POST /api/posts", "POST /api/posts/5/publish"]);
+		});
+	}
 	it("turns a 401 into a sentence about the key", async () => {
 		const { f } = fake({ "GET /api/channels": () => [401, { error: "Unauthorized" }] });
 		await expect(new BulkPublishClient("http://h", "bp_k", f).channels()).rejects.toThrow(/didn't accept the API key/);
