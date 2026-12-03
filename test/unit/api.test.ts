@@ -38,6 +38,19 @@ describe("send", () => {
 		await expect(send(new BulkPublishClient("http://h", "bp_k", f), { content: "hi", targets: [x], file, media: "image", mode: "now" })).rejects.toThrow("Monthly post limit reached.");
 		expect(calls.slice(-2)).toEqual(["DELETE /api/posts/5", "DELETE /api/media/9"]);
 	});
+	it("keeps the post when the publish request gets no answer", async () => {
+		const calls: string[] = [];
+		const f = (async (url: string, init: RequestInit) => {
+			const key = `${init.method} ${new URL(url).pathname}`;
+			calls.push(key);
+			if (key === "POST /api/posts/5/publish") throw new TypeError("network down");
+			if (key === "POST /api/media") return new Response(JSON.stringify({ file: { id: 9 } }), { status: 201 });
+			if (key === "POST /api/posts") return new Response(JSON.stringify({ id: 5 }), { status: 201 });
+			return new Response("{}", { status: 200 });
+		}) as unknown as typeof fetch;
+		await expect(send(new BulkPublishClient("http://h", "bp_k", f), { content: "hi", targets: [x], file, media: "image", mode: "now" })).rejects.toThrow(/couldn't confirm/);
+		expect(calls).toEqual(["POST /api/media", "POST /api/posts", "POST /api/posts/5/publish"]);
+	});
 	it("turns a 401 into a sentence about the key", async () => {
 		const { f } = fake({ "GET /api/channels": () => [401, { error: "Unauthorized" }] });
 		await expect(new BulkPublishClient("http://h", "bp_k", f).channels()).rejects.toThrow(/didn't accept the API key/);

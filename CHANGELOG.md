@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2
+
+- YouTube (5,000), Facebook (63,206) and Tumblr (32,768) captions are counted against their limits before sending.
+- A video sent to Threads goes out as a Threads video post; it used to be refused, since a text post takes no media.
+- When a "publish now" request gets no answer, the post is kept rather than deleted, because it may already be going out. Check your posts before trying again.
+
 ## 0.2.1
 
 - X subscription names are matched loosely: case, spaces, `_` and `+` no longer matter, so `premium`, `Premium+` or `premium_plus` counts as a paid subscription like `Premium`. X lists its tier names only as examples, so an unexpected spelling must not hold a paying account at 280.

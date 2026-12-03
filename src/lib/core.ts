@@ -53,6 +53,9 @@ export const CHAR_LIMITS: Record<string, number> = {
 	tiktok: 2200,
 	linkedin: 3000,
 	telegram: 4096,
+	youtube: 5000,
+	tumblr: 32768,
+	facebook: 63206,
 };
 
 /**
@@ -150,7 +153,8 @@ const MEDIA_RULES: Record<string, ("image" | "video")[]> = {
 /** Post type to request for an attachment the network's default type doesn't take. */
 const POST_TYPE_FOR: Record<"image" | "video", Record<string, string>> = {
 	image: { threads: "image" },
-	video: { instagram: "reel", pinterest: "video_pin" },
+	// Threads' default post type is text, which takes no media at all.
+	video: { instagram: "reel", pinterest: "video_pin", threads: "video" },
 };
 
 export function needs(platform: string): ("image" | "video")[] | null {

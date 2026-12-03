@@ -59,7 +59,10 @@ describe("counts", () => {
 		expect(countsFor(long, [old])[0]).toMatchObject({ limit: 280, over: true });
 		expect(limitFor("x", ["x"])).toBe(280);
 		expect(limitFor("linkedin", [premium])).toBe(3000);
-		expect(limitFor("youtube", [premium])).toBeNull();
+		expect(limitFor("youtube", [premium])).toBe(5000);
+		expect(limitFor("facebook", [premium])).toBe(63206);
+		expect(limitFor("tumblr", [premium])).toBe(32768);
+		expect(limitFor("somewhere-else", [premium])).toBeNull();
 	});
 });
 
@@ -70,7 +73,7 @@ describe("post body", () => {
 	});
 	it("asks Instagram for a reel and Pinterest for a video pin when a video is attached", () => {
 		const b = buildPostBody([ch(1, "instagram"), ch(2, "pinterest"), ch(3, "snapchat"), ch(4, "threads")], "hi", 7, "video");
-		expect(b.postTypeOverrides).toEqual({ instagram: "reel", pinterest: "video_pin" });
+		expect(b.postTypeOverrides).toEqual({ instagram: "reel", pinterest: "video_pin", threads: "video" });
 	});
 	it("schedules with scheduledAt + timezone", () => {
 		const b = buildPostBody([ch(1, "x")], "hi", null, null, { scheduledAt: "2030-01-01T09:00:00.000Z", timezone: "UTC" });
