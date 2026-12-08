@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+- Telegram captions are counted the way Telegram counts them: BulkPublish sends `**bold**`, `[text](https://…)` and the other Markdown marks to Telegram as formatting, so the marks and link addresses no longer count toward its 4,096 characters. A post with long links used to show as over the limit when it was not.
+
 ## 0.2.2
 
 - YouTube (5,000), Facebook (63,206) and Tumblr (32,768) captions are counted against their limits before sending.

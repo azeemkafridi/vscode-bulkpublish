@@ -1,6 +1,8 @@
 // Pure helpers: no vscode, no network. Everything here is unit-tested.
 // Shared by the extension host and the compose webview bundle.
 
+import { telegramVisibleLength } from "./telegram";
+
 export const DEFAULT_API_BASE = "https://app.bulkpublish.com";
 export const DEFAULT_MCP_URL = "https://mcp.bulkpublish.com/mcp";
 
@@ -109,8 +111,13 @@ export function limitFor(platform: string, chosen: CountTarget[]): number | null
 
 const URL_RE = /https?:\/\/\S+/g;
 
-/** Length as the network counts it: X and Mastodon count every link as 23. */
+/**
+ * Length as the network counts it: X and Mastodon count every link as 23, and
+ * Telegram counts the text a reader sees, without its Markdown marks or link
+ * addresses (BulkPublish sends that Markdown to Telegram as formatting).
+ */
 export function platformLength(text: string, platform: string): number {
+	if (platform === "telegram") return telegramVisibleLength(text);
 	const n = [...text].length;
 	if (platform !== "x" && platform !== "mastodon") return n;
 	let len = n;

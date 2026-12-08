@@ -27,6 +27,20 @@ describe("counts", () => {
 		expect(platformLength(t, "mastodon")).toBe(4 + 23);
 		expect(platformLength(t, "bluesky")).toBe([...t].length);
 	});
+	it("counts Telegram's visible text: Markdown marks and link addresses are not characters there", () => {
+		const t = "**Sale** today: [read more](https://example.com/a/very/long/path)";
+		expect(platformLength(t, "telegram")).toBe("Sale today: read more".length);
+		// Plain text, and marks that are not formatting, count as typed.
+		expect(platformLength("Name: ________ and 5*3*2", "telegram")).toBe(24);
+		expect(platformLength("¯\\_(ツ)_/¯", "telegram")).toBe(9);
+	});
+	it("lets a Telegram post through when only its Markdown runs past 4096", () => {
+		const link = "[a](https://example.com/" + "p".repeat(100) + ")";
+		const t = "x".repeat(4000) + link.repeat(40);
+		expect([...t].length).toBeGreaterThan(4096);
+		expect(countsFor(t, ["telegram"])).toEqual([{ platform: "telegram", length: 4040, limit: 4096, over: false }]);
+		expect(countsFor("x".repeat(4097), ["telegram"])[0].over).toBe(true);
+	});
 	it("flags a caption over any chosen network's limit", () => {
 		const c = countsFor("a".repeat(290), ["x", "linkedin", "x"]);
 		expect(c).toEqual([
