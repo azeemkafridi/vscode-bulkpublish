@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4
+
+- An address written without `https://` counts as 23 characters on X, like any other link, and a mention tag counts as the name it shows. Such a caption was called too long.
+
 ## 0.2.3
 
 - Telegram captions are counted the way Telegram counts them: BulkPublish sends `**bold**`, `[text](https://…)` and the other Markdown marks to Telegram as formatting, so the marks and link addresses no longer count toward its 4,096 characters. A post with long links used to show as over the limit when it was not.

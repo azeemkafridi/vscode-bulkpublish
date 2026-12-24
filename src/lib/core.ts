@@ -110,18 +110,29 @@ export function limitFor(platform: string, chosen: CountTarget[]): number | null
 }
 
 const URL_RE = /https?:\/\/\S+/g;
+const MENTION_TAG = /@\[([^\]\n]+)\]\((?:urn:li:(?:organization|person):[A-Za-z0-9_-]+|facebook:page:\d{1,30})\)/g;
+// An address X links without https://: BulkPublish's own pattern, without its list of domain endings.
+const BARE_LINK = /(^|[^a-z0-9@$#\-_./])((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}(?![a-z0-9@+-])(?::\d{1,5})?(?:\/[^\s<>"{}|\\^`[\]]*)?(?:\?[^\s<>"{}|\\^`[\]]*)?)/gi;
 
 /**
- * Length as the network counts it: X and Mastodon count every link as 23, and
+ * Length as the network counts it: X and Mastodon count every link as 23 (X also
+ * one written without https://), a mention tag counts as its name, and
  * Telegram counts the text a reader sees, without its Markdown marks or link
  * addresses (BulkPublish sends that Markdown to Telegram as formatting).
  */
 export function platformLength(text: string, platform: string): number {
+	text = text.replace(MENTION_TAG, "@$1");
 	if (platform === "telegram") return telegramVisibleLength(text);
 	const n = [...text].length;
 	if (platform !== "x" && platform !== "mastodon") return n;
 	let len = n;
 	for (const m of text.match(URL_RE) ?? []) len += 23 - [...m].length;
+	if (platform === "x") {
+		text.replace(URL_RE, " ").replace(BARE_LINK, (match, _before, link: string) => {
+			len -= Math.max(0, [...link.replace(/[.,;:!?)]+$/, "")].length - 23);
+			return match;
+		});
+	}
 	return len;
 }
 
