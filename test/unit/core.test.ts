@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPostBody, countsFor, limitFor, normalizeApiBase, parseChannel, planTargets, platformLength, zonedToUtcIso } from "../../src/lib/core";
+import { buildPostBody, countsFor, limitFor, normalizeApiBase, parseChannel, planTargets, platformLabel, platformLength, zonedToUtcIso } from "../../src/lib/core";
 
 const ch = (id: number, platform: string, extra: Record<string, unknown> = {}) => parseChannel({ id, platform, accountName: `acct${id}`, ...extra })!;
 
@@ -76,7 +76,19 @@ describe("counts", () => {
 		expect(limitFor("youtube", [premium])).toBe(5000);
 		expect(limitFor("facebook", [premium])).toBe(63206);
 		expect(limitFor("tumblr", [premium])).toBe(32768);
+		expect(limitFor("shopify", [premium])).toBe(100000);
+		expect(limitFor("webflow", [premium])).toBe(100000);
 		expect(limitFor("somewhere-else", [premium])).toBeNull();
+	});
+});
+
+describe("Shopify Blog and Webflow CMS", () => {
+	it("take text alone or an image, never a video", () => {
+		const chosen = [ch(1, "shopify"), ch(2, "webflow"), ch(3, "x")];
+		for (const media of [null, "image"] as const) expect(planTargets(chosen, [1, 2, 3], media).skipped).toEqual([]);
+		const { targets, skipped } = planTargets(chosen, [1, 2, 3], "video");
+		expect(targets.map((c) => c.platform)).toEqual(["x"]);
+		expect(skipped.map((s) => `${platformLabel(s.platform)} ${s.reason}`)).toEqual(["Shopify Blog doesn't take video", "Webflow CMS doesn't take video"]);
 	});
 });
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.5
+
+- Shopify Blog and Webflow CMS channels are named and counted against their 100,000 character limit. The caption becomes an article: its first line is the title. An image is optional, and a video skips them, with the reason shown. Both are opening in stages.
+
 ## 0.2.4
 
 - An address written without `https://` counts as 23 characters on X, like any other link, and a mention tag counts as the name it shows. Such a caption was called too long.

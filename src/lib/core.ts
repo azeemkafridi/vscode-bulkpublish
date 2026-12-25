@@ -58,6 +58,8 @@ export const CHAR_LIMITS: Record<string, number> = {
 	youtube: 5000,
 	tumblr: 32768,
 	facebook: 63206,
+	shopify: 100000,
+	webflow: 100000,
 };
 
 /**
@@ -168,6 +170,9 @@ const MEDIA_RULES: Record<string, ("image" | "video")[]> = {
 	youtube: ["video"],
 };
 
+/** Networks that publish an article: an image is optional, a video is refused. */
+const NO_VIDEO: ReadonlySet<string> = new Set(["shopify", "webflow"]);
+
 /** Post type to request for an attachment the network's default type doesn't take. */
 const POST_TYPE_FOR: Record<"image" | "video", Record<string, string>> = {
 	image: { threads: "image" },
@@ -198,6 +203,7 @@ export function parseChannel(raw: unknown): Channel | null {
 export function platformLabel(p: string): string {
 	const names: Record<string, string> = {
 		x: "X", gmb: "Google Business", linkedin: "LinkedIn", tiktok: "TikTok", youtube: "YouTube",
+		shopify: "Shopify Blog", webflow: "Webflow CMS",
 	};
 	return names[p] ?? p.charAt(0).toUpperCase() + p.slice(1);
 }
@@ -227,6 +233,7 @@ export function planTargets(channels: Channel[], ids: number[], media: MediaKind
 			skip(need.length > 1 ? "needs an image or a video" : `needs ${need[0] === "image" ? "an image" : "a video"}`);
 			continue;
 		}
+		if (media === "video" && NO_VIDEO.has(c.platform)) { skip("doesn't take video"); continue; }
 		targets.push(c);
 	}
 	return { targets, skipped };
