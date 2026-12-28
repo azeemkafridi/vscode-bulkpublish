@@ -15,7 +15,7 @@ let Copilot chat use your BulkPublish account.
 - **See what will be skipped, and why**: a channel that needs reconnecting, an
   Instagram, Pinterest or Snapchat channel when there's no image or video, a TikTok or
   YouTube channel when there's no video, a Shopify Blog, Webflow CMS,
-  WordPress.com, Ghost, DEV, Blogger or Lemmy channel when there is one, a
+  WordPress.com, Ghost, DEV, Blogger, Lemmy or Website channel when there is one, a
   Dribbble channel when there's no image.
 - **Share from the editor.** Right-click selected text and choose *BulkPublish:
   Share selection*, or right-click a Markdown file and choose *BulkPublish: Share

@@ -67,6 +67,7 @@ export const CHAR_LIMITS: Record<string, number> = {
 	devto: 100000,
 	blogger: 100000,
 	lemmy: 10000,
+	website: 100000,
 };
 
 /**
@@ -179,7 +180,7 @@ const MEDIA_RULES: Record<string, ("image" | "video")[]> = {
 };
 
 /** Networks where an image is optional and a video is refused. WordPress also publishes articles, but takes video. */
-const NO_VIDEO: ReadonlySet<string> = new Set(["shopify", "webflow", "wpcom", "ghost", "devto", "blogger", "lemmy"]);
+const NO_VIDEO: ReadonlySet<string> = new Set(["shopify", "webflow", "wpcom", "ghost", "devto", "blogger", "lemmy", "website"]);
 
 /** Post type to request for an attachment the network's default type doesn't take. */
 const POST_TYPE_FOR: Record<"image" | "video", Record<string, string>> = {
