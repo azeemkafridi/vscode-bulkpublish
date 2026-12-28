@@ -13,7 +13,7 @@ let Copilot chat use your BulkPublish account.
   X counts to 280, or to 25,000 for accounts with a paid X subscription.
   A caption that is too long for any chosen network can't be sent until it fits.
 - **See what will be skipped, and why**: a channel that needs reconnecting, an
-  Instagram, Pinterest or Snapchat channel when there's no image or video, a TikTok or
+  Instagram, Pinterest, Snapchat or TikTok channel when there's no image or video, a
   YouTube channel when there's no video, a Shopify Blog, Webflow CMS,
   WordPress.com, Ghost, DEV, Blogger, Lemmy or Website channel when there is one, a
   Dribbble channel when there's no image.

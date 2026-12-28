@@ -174,7 +174,7 @@ const MEDIA_RULES: Record<string, ("image" | "video")[]> = {
 	instagram: ["image", "video"],
 	pinterest: ["image", "video"],
 	snapchat: ["image", "video"],
-	tiktok: ["video"],
+	tiktok: ["image", "video"],
 	youtube: ["video"],
 	dribbble: ["image"],
 };
@@ -184,7 +184,8 @@ const NO_VIDEO: ReadonlySet<string> = new Set(["shopify", "webflow", "wpcom", "g
 
 /** Post type to request for an attachment the network's default type doesn't take. */
 const POST_TYPE_FOR: Record<"image" | "video", Record<string, string>> = {
-	image: { threads: "image" },
+	// TikTok's default is video, so a photo has to say what it is.
+	image: { threads: "image", tiktok: "photo_slideshow" },
 	// Threads' default post type is text, which takes no media at all.
 	video: { instagram: "reel", pinterest: "video_pin", threads: "video" },
 };

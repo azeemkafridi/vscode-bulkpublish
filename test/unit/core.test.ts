@@ -14,8 +14,11 @@ describe("channels", () => {
 		const list = [ch(1, "x"), ch(2, "instagram"), ch(3, "tiktok"), ch(4, "x", { isActive: false })];
 		const none = planTargets(list, [1, 2, 3, 4, 99], null);
 		expect(none.targets.map((t) => t.id)).toEqual([1]);
-		expect(none.skipped.map((s) => s.reason)).toEqual(["needs an image or a video", "needs a video", "is turned off in BulkPublish", "is no longer connected"]);
-		expect(planTargets(list, [2, 3], "image").targets.map((t) => t.id)).toEqual([2]);
+		expect(none.skipped.map((s) => s.reason)).toEqual(["needs an image or a video", "needs an image or a video", "is turned off in BulkPublish", "is no longer connected"]);
+		expect(planTargets(list, [2, 3], "image").targets.map((t) => t.id)).toEqual([2, 3]);
+		expect(buildPostBody([ch(3, "tiktok")], "Hi", 9, "image").postTypeOverrides).toEqual({ tiktok: "photo_slideshow" });
+		expect(buildPostBody([ch(3, "tiktok")], "Hi", 9, "video").postTypeOverrides).toBeUndefined();
+		expect(planTargets([ch(5, "youtube")], [5], "image").skipped[0].reason).toBe("needs a video");
 		expect(planTargets(list, [2, 3], "video").targets.map((t) => t.id)).toEqual([2, 3]);
 	});
 });

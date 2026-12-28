@@ -4,6 +4,7 @@
 
 - WordPress, WordPress.com, Ghost, DEV, Blogger and Lemmy channels are named and counted against their limits: 100,000 characters, and 10,000 on Lemmy. The first line of the caption is the title. An image is optional, and a video skips all of them except WordPress, with the reason shown. All six are opening in stages.
 - Website channels, which show the post in a block on your own site (Google Sites, Weebly, Jimdo Creator or any site that takes HTML), are counted against their 100,000 character limit. An image is optional, and a video skips them, with the reason shown.
+- TikTok channels take an image, posted as a TikTok photo post. They used to be skipped unless a video was attached.
 
 ## 0.2.6
 
