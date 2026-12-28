@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.6
+
+- Dribbble channels are counted against their 5,000 character limit, and skipped, with the reason shown, when there's no image or a video is attached. The first line of the caption is the shot's title. The image must be a JPG, PNG or GIF of exactly 400×300, 800×600 or 1600×1200 pixels, up to 8 MB. Other people see a shot only when it comes from a Dribbble Designer Account. Opening in stages.
+
 ## 0.2.5
 
 - Shopify Blog and Webflow CMS channels are named and counted against their 100,000 character limit. The caption becomes an article: its first line is the title. An image is optional, and a video skips them, with the reason shown. Both are opening in stages.

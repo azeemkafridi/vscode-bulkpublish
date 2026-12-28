@@ -78,6 +78,7 @@ describe("counts", () => {
 		expect(limitFor("tumblr", [premium])).toBe(32768);
 		expect(limitFor("shopify", [premium])).toBe(100000);
 		expect(limitFor("webflow", [premium])).toBe(100000);
+		expect(limitFor("dribbble", [premium])).toBe(5000);
 		expect(limitFor("somewhere-else", [premium])).toBeNull();
 	});
 });
@@ -89,6 +90,18 @@ describe("Shopify Blog and Webflow CMS", () => {
 		const { targets, skipped } = planTargets(chosen, [1, 2, 3], "video");
 		expect(targets.map((c) => c.platform)).toEqual(["x"]);
 		expect(skipped.map((s) => `${platformLabel(s.platform)} ${s.reason}`)).toEqual(["Shopify Blog doesn't take video", "Webflow CMS doesn't take video"]);
+	});
+});
+
+describe("Dribbble", () => {
+	it("takes an image, never text alone or a video", () => {
+		const chosen = [ch(1, "dribbble"), ch(2, "x")];
+		expect(planTargets(chosen, [1, 2], "image").skipped).toEqual([]);
+		for (const media of [null, "video"] as const) {
+			const { targets, skipped } = planTargets(chosen, [1, 2], media);
+			expect(targets.map((c) => c.platform)).toEqual(["x"]);
+			expect(skipped.map((s) => `${platformLabel(s.platform)} ${s.reason}`)).toEqual(["Dribbble needs an image"]);
+		}
 	});
 });
 

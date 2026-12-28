@@ -60,6 +60,7 @@ export const CHAR_LIMITS: Record<string, number> = {
 	facebook: 63206,
 	shopify: 100000,
 	webflow: 100000,
+	dribbble: 5000,
 };
 
 /**
@@ -168,6 +169,7 @@ const MEDIA_RULES: Record<string, ("image" | "video")[]> = {
 	snapchat: ["image", "video"],
 	tiktok: ["video"],
 	youtube: ["video"],
+	dribbble: ["image"],
 };
 
 /** Networks that publish an article: an image is optional, a video is refused. */
