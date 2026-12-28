@@ -61,6 +61,12 @@ export const CHAR_LIMITS: Record<string, number> = {
 	shopify: 100000,
 	webflow: 100000,
 	dribbble: 5000,
+	wordpress: 100000,
+	wpcom: 100000,
+	ghost: 100000,
+	devto: 100000,
+	blogger: 100000,
+	lemmy: 10000,
 };
 
 /**
@@ -172,8 +178,8 @@ const MEDIA_RULES: Record<string, ("image" | "video")[]> = {
 	dribbble: ["image"],
 };
 
-/** Networks that publish an article: an image is optional, a video is refused. */
-const NO_VIDEO: ReadonlySet<string> = new Set(["shopify", "webflow"]);
+/** Networks where an image is optional and a video is refused. WordPress also publishes articles, but takes video. */
+const NO_VIDEO: ReadonlySet<string> = new Set(["shopify", "webflow", "wpcom", "ghost", "devto", "blogger", "lemmy"]);
 
 /** Post type to request for an attachment the network's default type doesn't take. */
 const POST_TYPE_FOR: Record<"image" | "video", Record<string, string>> = {
@@ -205,7 +211,7 @@ export function parseChannel(raw: unknown): Channel | null {
 export function platformLabel(p: string): string {
 	const names: Record<string, string> = {
 		x: "X", gmb: "Google Business", linkedin: "LinkedIn", tiktok: "TikTok", youtube: "YouTube",
-		shopify: "Shopify Blog", webflow: "Webflow CMS",
+		shopify: "Shopify Blog", webflow: "Webflow CMS", wordpress: "WordPress", wpcom: "WordPress.com", devto: "DEV",
 	};
 	return names[p] ?? p.charAt(0).toUpperCase() + p.slice(1);
 }

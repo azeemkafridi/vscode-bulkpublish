@@ -14,8 +14,9 @@ let Copilot chat use your BulkPublish account.
   A caption that is too long for any chosen network can't be sent until it fits.
 - **See what will be skipped, and why**: a channel that needs reconnecting, an
   Instagram, Pinterest or Snapchat channel when there's no image or video, a TikTok or
-  YouTube channel when there's no video, a Shopify Blog or Webflow CMS channel
-  when there is one, a Dribbble channel when there's no image.
+  YouTube channel when there's no video, a Shopify Blog, Webflow CMS,
+  WordPress.com, Ghost, DEV, Blogger or Lemmy channel when there is one, a
+  Dribbble channel when there's no image.
 - **Share from the editor.** Right-click selected text and choose *BulkPublish:
   Share selection*, or right-click a Markdown file and choose *BulkPublish: Share
   this file*. For Markdown, the caption starts from the front matter `title` and

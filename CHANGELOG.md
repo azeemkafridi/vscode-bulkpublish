@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.7
+
+- WordPress, WordPress.com, Ghost, DEV, Blogger and Lemmy channels are named and counted against their limits: 100,000 characters, and 10,000 on Lemmy. The first line of the caption is the title. An image is optional, and a video skips all of them except WordPress, with the reason shown. All six are opening in stages.
+
 ## 0.2.6
 
 - Dribbble channels are counted against their 5,000 character limit, and skipped, with the reason shown, when there's no image or a video is attached. The first line of the caption is the shot's title. The image must be a JPG, PNG or GIF of exactly 400×300, 800×600 or 1600×1200 pixels, up to 8 MB. Other people see a shot only when it comes from a Dribbble Designer Account. Opening in stages.

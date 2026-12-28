@@ -79,6 +79,12 @@ describe("counts", () => {
 		expect(limitFor("shopify", [premium])).toBe(100000);
 		expect(limitFor("webflow", [premium])).toBe(100000);
 		expect(limitFor("dribbble", [premium])).toBe(5000);
+		expect(limitFor("wordpress", [premium])).toBe(100000);
+		expect(limitFor("wpcom", [premium])).toBe(100000);
+		expect(limitFor("ghost", [premium])).toBe(100000);
+		expect(limitFor("devto", [premium])).toBe(100000);
+		expect(limitFor("blogger", [premium])).toBe(100000);
+		expect(limitFor("lemmy", [premium])).toBe(10000);
 		expect(limitFor("somewhere-else", [premium])).toBeNull();
 	});
 });
@@ -102,6 +108,21 @@ describe("Dribbble", () => {
 			expect(targets.map((c) => c.platform)).toEqual(["x"]);
 			expect(skipped.map((s) => `${platformLabel(s.platform)} ${s.reason}`)).toEqual(["Dribbble needs an image"]);
 		}
+	});
+});
+
+describe("WordPress, WordPress.com, Ghost, DEV, Blogger and Lemmy", () => {
+	it("take text alone or an image, and only WordPress takes a video", () => {
+		const all = ["wordpress", "wpcom", "ghost", "devto", "blogger", "lemmy"];
+		const chosen = all.map((p, i) => ch(i + 1, p));
+		const ids = chosen.map((c) => c.id);
+		for (const media of [null, "image"] as const) expect(planTargets(chosen, ids, media).skipped).toEqual([]);
+		const { targets, skipped } = planTargets(chosen, ids, "video");
+		expect(targets.map((c) => c.platform)).toEqual(["wordpress"]);
+		expect(skipped.map((s) => `${platformLabel(s.platform)} ${s.reason}`)).toEqual(
+			["WordPress.com", "Ghost", "DEV", "Blogger", "Lemmy"].map((n) => `${n} doesn't take video`),
+		);
+		expect(platformLabel("wordpress")).toBe("WordPress");
 	});
 });
 
